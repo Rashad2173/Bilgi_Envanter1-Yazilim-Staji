@@ -1,0 +1,168 @@
+﻿@model IEnumerable<Bilgi_Envanter1.Models.Depo>
+
+@{
+    ViewData["Title"] = "Zimmetli Ürünler Listesi";
+
+    /* Konum ve birim listelerini oluştururken 'Boş' ekliyoruz */
+    var konumlar = Model
+        .Select(x => x.Kisi?.Konum?.KonumAdi ?? "Boş")
+        .Distinct().OrderBy(x => x).ToList();
+
+    var birimler = Model
+        .Select(x => x.Kisi?.Birim?.BirimAdi ?? "Boş")
+        .Distinct().OrderBy(x => x).ToList();
+}
+
+<link href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css" rel="stylesheet" />
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet" />
+<link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css" rel="stylesheet" />
+
+<div class="container mt-4 animate__animated animate__fadeIn">
+
+    <!-- ---------- BAŞLIK & AKSİYON DÜĞMELERİ ---------- -->
+    <!-- ---------- BAŞLIK & AKSİYON DÜĞMELERİ ---------- -->
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h2 class="fw-bold text-dark">📦 Zimmetli Ürünler Listesi</h2>
+
+        <div class="d-flex gap-2">
+
+            <!-- ⬇️ EXPORT  (metin + ikon) -->
+            <a asp-action="ExportCsv"
+               class="btn btn-outline-success fw-bold">
+                ⬇️ Export
+            </a>
+
+            <!-- + ÜRÜN VER  (metin + ikon) -->
+            <a asp-action="Ver"
+               class="btn btn-warning fw-bold">
+                + Ürün Ver
+            </a>
+
+        </div>
+    </div>
+
+    <div class="card shadow mb-4">
+        <div class="card-header bg-success text-white">
+            <h4 class="mb-0">📋 Tüm Aktif Zimmetler</h4>
+        </div>
+
+        <div class="card-body table-responsive">
+
+            <!-- ---------- ARAMA KUTUSU ---------- -->
+            <div class="d-flex justify-content-end mb-2">
+                <div class="input-group input-group-sm" style="width: 250px;">
+                    <span class="input-group-text bg-light"><i class="bi bi-search"></i></span>
+                    <input type="text" id="aramaKutusu" class="form-control" placeholder="Ara…" onkeyup="filtrele()" />
+                </div>
+            </div>
+
+            <table class="table table-bordered table-hover align-middle text-center" id="urunlerTablosu">
+                <thead class="table-dark">
+                    <tr>
+                        <th>Kişi</th>
+                        <th>Ürün</th>
+                        <th>Seri No</th>
+
+                        <!-- KONUM + FİLTRE -->
+                        <th>
+                            <div>Konum</div>
+                            <select id="konumFilter" class="form-select form-select-sm mt-1" onchange="filtrele()">
+                                <option value="">Tümü</option>
+                                @foreach (var konum in konumlar)
+                                {
+                                    <option value="@konum">@konum</option>
+                                }
+                            </select>
+                        </th>
+
+                        <!-- BİRİM + FİLTRE -->
+                        <th>
+                            <div>Birim</div>
+                            <select id="birimFilter" class="form-select form-select-sm mt-1" onchange="filtrele()">
+                                <option value="">Tümü</option>
+                                @foreach (var birim in birimler)
+                                {
+                                    <option value="@birim">@birim</option>
+                                }
+                            </select>
+                        </th>
+
+                        <th>İşlem</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    @foreach (var item in Model)
+                    {
+                        var konumText = item.Kisi?.Konum?.KonumAdi ?? "Boş";
+                        var birimText = item.Kisi?.Birim?.BirimAdi ?? "Boş";
+                        bool zimmetli = item.Kisi != null;          // 🔑 ürün boştaysa false
+
+                        <tr>
+                            <td>@(item.Kisi?.Ad ?? "Boş")</td>
+                            <td>@item.Urun?.UrunAdi</td>
+                            <td>@item.SeriNo</td>
+                            <td class="konum">@konumText</td>
+                            <td class="birim">@birimText</td>
+
+                            <td class="d-flex justify-content-center gap-2">
+
+                                <!-- A T A – her zaman -->
+                                <a asp-action="Ata" asp-route-seriNo="@item.SeriNo"
+                                   class="btn btn-sm btn-outline-primary"
+                                   data-bs-toggle="tooltip" title="Başka kişiye ata">
+                                    <i class="bi bi-arrow-right-circle"></i>
+                                </a>
+
+                                @* Depoya Gönder yalnız zimmetliyse *@
+                                @if (zimmetli)
+                                {
+                                    <a asp-action="IadeEt" asp-route-id="@item.ID"
+                                       class="btn btn-sm btn-outline-danger"
+                                       data-bs-toggle="tooltip" title="Depoya gönder (iade)"
+                                       onclick="return confirm('Bu işlemi depoya iade etmek istiyor musunuz?');">
+                                        <i class="bi bi-arrow-counterclockwise"></i>
+                                    </a>
+                                }
+
+                                <!-- Log -->
+                                <a asp-action="EskiIslemler" asp-route-seriNo="@item.SeriNo"
+                                   class="btn btn-sm btn-outline-secondary"
+                                   data-bs-toggle="tooltip" title="Geçmiş log">
+                                    <i class="bi bi-journal-text"></i>
+                                </a>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<!-- ---------- JS: filtre & tooltip ---------- -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+    /* Bootstrap tooltip */
+    document.addEventListener('DOMContentLoaded', () => {
+        new bootstrap.Tooltip(document.body, { selector: '[data-bs-toggle="tooltip"]' });
+    });
+
+    function filtrele() {
+        const konumDegeri = document.getElementById("konumFilter").value.toLowerCase();
+        const birimDegeri = document.getElementById("birimFilter").value.toLowerCase();
+        const arama       = document.getElementById("aramaKutusu").value.toLowerCase();
+
+        document.querySelectorAll("#urunlerTablosu tbody tr").forEach(row => {
+            const konum = (row.querySelector(".konum")?.innerText || "").toLowerCase();
+            const birim = (row.querySelector(".birim")?.innerText || "").toLowerCase();
+            const tum   = row.innerText.toLowerCase();
+
+            const konumOk = !konumDegeri || konum === konumDegeri;
+            const birimOk = !birimDegeri || birim === birimDegeri;
+            const aramaOk = !arama       || tum.includes(arama);
+
+            row.style.display = (konumOk && birimOk && aramaOk) ? "" : "none";
+        });
+    }
+</script>

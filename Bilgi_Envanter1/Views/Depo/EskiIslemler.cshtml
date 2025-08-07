@@ -1,0 +1,338 @@
+﻿@model IEnumerable<Bilgi_Envanter1.Models.Depo>
+@{
+    ViewData["Title"] = "Tüm İşlemler";
+
+    // Listeler (tekrarsız)
+    var oncekiler = Model.Select(x => x.DepodanMi ? "Depodan" : x.OncekiKisi?.Ad ?? "-")
+                         .Distinct().OrderBy(x => x).ToList();
+    var kimeler = Model.Select(x => x.Kisi?.Ad ?? "Depo")
+                         .Distinct().OrderBy(x => x).ToList();
+    var konumlar = Model.Select(x => x.Kisi?.Konum?.KonumAdi ?? "Boş")
+                         .Distinct().OrderBy(x => x).ToList();
+    var birimler = Model.Select(x => x.Kisi?.Birim?.BirimAdi ?? "Boş")
+                         .Distinct().OrderBy(x => x).ToList();
+    var adminler = Model.Select(x => x.Admin?.Name ?? "-")
+                         .Distinct().OrderBy(x => x).ToList();
+}
+
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet" />
+<link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css" rel="stylesheet" />
+
+<style>
+    .dropbox {
+        position: relative
+    }
+
+        .dropbox .clear {
+            position: absolute;
+            right: .5rem;
+            top: 50%;
+            transform: translateY(-50%);
+            cursor: pointer;
+            color: #6c757d
+        }
+
+    .dropmenu {
+        position: absolute;
+        top: 100%;
+        left: 0;
+        right: 0;
+        z-index: 1050;
+        max-height: 220px;
+        overflow-y: auto;
+        background: #fff;
+        border: 1px solid #ced4da;
+        border-top: 0;
+        border-radius: 0 0 .35rem .35rem;
+        display: none;
+        box-shadow: 0 2px 6px rgba(0,0,0,.08)
+    }
+
+    .item {
+        padding: .4rem .7rem;
+        cursor: pointer;
+        user-select: none
+    }
+
+        .item:hover, .item.active {
+            background: #0d6efd;
+            color: #fff
+        }
+</style>
+
+<div class="container mt-4">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h2 class="fw-bold">📜 Eski İşlemler</h2>
+        <a asp-action="ExportCsvEskiIslemler" class="btn btn-outline-secondary">⬇️ Export</a>
+    </div>
+
+    <div class="card shadow">
+        <div class="table-responsive">
+            <table class="table table-bordered mb-0 text-center" id="tbl">
+                <thead class="table-dark align-middle">
+                    <tr>
+                        <th>Ürün</th>
+                        <th>Seri No</th>
+                        <th>Önceki Sahibi</th>
+                        <th>Kime</th>
+                        <th>Konum</th>
+                        <th>Birim</th>
+                        <th>Tarih</th>
+                        <th>İade Admin</th>
+                    </tr>
+
+                    <!-- Filtre satırı: Ver sayfasındaki gibi canlı arama kutuları -->
+                    <tr class="table-secondary">
+                        <!-- Ürün & SeriNo serbest metin -->
+                        <th colspan="2">
+                            <input id="qText" class="form-control form-control-sm" placeholder="Metin ara…" />
+                        </th>
+
+                        <!-- Önceki / Kime / Konum / Birim / Admin -->
+                        <th>
+                            <div class="dropbox">
+                                <input id="oncekiTxt" class="form-control form-control-sm" value="Tümü" autocomplete="off" />
+                                <i class="bi bi-x clear" title="Temizle" data-clear="onceki"></i>
+                                <div id="oncekiMenu" class="dropmenu">
+                                    <div class="item" data-val="">Tümü</div>
+                                    @foreach (var v in oncekiler)
+                                    {
+                                        <div class="item" data-val="@v.ToLower()">@v</div>
+                                    }
+                                </div>
+                                <input type="hidden" id="oncekiVal" value="" />
+                            </div>
+                        </th>
+
+                        <th>
+                            <div class="dropbox">
+                                <input id="kimeTxt" class="form-control form-control-sm" value="Tümü" autocomplete="off" />
+                                <i class="bi bi-x clear" title="Temizle" data-clear="kime"></i>
+                                <div id="kimeMenu" class="dropmenu">
+                                    <div class="item" data-val="">Tümü</div>
+                                    @foreach (var v in kimeler)
+                                    {
+                                        <div class="item" data-val="@v.ToLower()">@v</div>
+                                    }
+                                </div>
+                                <input type="hidden" id="kimeVal" value="" />
+                            </div>
+                        </th>
+
+                        <th>
+                            <div class="dropbox">
+                                <input id="konumTxt" class="form-control form-control-sm" value="Tümü" autocomplete="off" />
+                                <i class="bi bi-x clear" title="Temizle" data-clear="konum"></i>
+                                <div id="konumMenu" class="dropmenu">
+                                    <div class="item" data-val="">Tümü</div>
+                                    @foreach (var v in konumlar)
+                                    {
+                                        <div class="item" data-val="@v.ToLower()">@v</div>
+                                    }
+                                </div>
+                                <input type="hidden" id="konumVal" value="" />
+                            </div>
+                        </th>
+
+                        <th>
+                            <div class="dropbox">
+                                <input id="birimTxt" class="form-control form-control-sm" value="Tümü" autocomplete="off" />
+                                <i class="bi bi-x clear" title="Temizle" data-clear="birim"></i>
+                                <div id="birimMenu" class="dropmenu">
+                                    <div class="item" data-val="">Tümü</div>
+                                    @foreach (var v in birimler)
+                                    {
+                                        <div class="item" data-val="@v.ToLower()">@v</div>
+                                    }
+                                </div>
+                                <input type="hidden" id="birimVal" value="" />
+                            </div>
+                        </th>
+
+                        <!-- Tarih aralığı -->
+                        <th style="min-width:160px">
+                            <input id="dateFrom" type="date" class="form-control form-control-sm mb-1" />
+                            <input id="dateTo" type="date" class="form-control form-control-sm" />
+                        </th>
+
+                        <th>
+                            <div class="dropbox">
+                                <input id="adminTxt" class="form-control form-control-sm" value="Tümü" autocomplete="off" />
+                                <i class="bi bi-x clear" title="Temizle" data-clear="admin"></i>
+                                <div id="adminMenu" class="dropmenu">
+                                    <div class="item" data-val="">Tümü</div>
+                                    @foreach (var v in adminler)
+                                    {
+                                        <div class="item" data-val="@v.ToLower()">@v</div>
+                                    }
+                                </div>
+                                <input type="hidden" id="adminVal" value="" />
+                            </div>
+                        </th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    @foreach (var d in Model)
+                    {
+                        var onceki = d.DepodanMi ? "Depodan" : d.OncekiKisi?.Ad ?? "-";
+                        var kime = d.Kisi?.Ad ?? "Depo";
+                        var konum = d.Kisi?.Konum?.KonumAdi ?? "Boş";
+                        var birim = d.Kisi?.Birim?.BirimAdi ?? "Boş";
+                        var admin = d.Admin?.Name ?? "-";
+                        var iso = d.Tarih?.ToString("yyyy-MM-dd") ?? "";
+
+                        <tr data-date="@iso">
+                            <td>@d.Urun?.UrunAdi</td>
+                            <td>@d.SeriNo</td>
+                            <td class="onceki" data-val="@onceki.ToLower()">@onceki</td>
+                            <td class="kime" data-val="@kime.ToLower()">@kime</td>
+                            <td class="konum" data-val="@konum.ToLower()">@konum</td>
+                            <td class="birim" data-val="@birim.ToLower()">@birim</td>
+                            <td>@d.Tarih?.ToString("dd.MM.yyyy HH:mm")</td>
+                            <td class="admin" data-val="@admin.ToLower()">@admin</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<script>
+function setupPicker(baseId){
+  const txt  = document.getElementById(baseId+'Txt');
+  const menu = document.getElementById(baseId+'Menu');
+  const hid  = document.getElementById(baseId+'Val');
+  if(!txt) return;
+
+  // Seçili değerler dizisi
+  let selected = [];
+
+  // Aç/Göster
+  txt.addEventListener('focus', ()=>{ filter(''); menu.style.display='block'; });
+  // Yazdıkça listeyi daralt
+  txt.addEventListener('input', ()=> filter(txt.value));
+  // Klavye navigasyonu
+  txt.addEventListener('keydown', e=>{
+    if(!['ArrowDown','ArrowUp','Enter','Escape'].includes(e.key)) return;
+    e.preventDefault();
+    const vis=[...menu.querySelectorAll('.item')].filter(i=>i.style.display!=='none');
+    let idx=vis.findIndex(i=>i.classList.contains('active'));
+    if(idx===-1) idx=0;
+    if(e.key==='ArrowDown') idx=(idx+1)%vis.length;
+    if(e.key==='ArrowUp')   idx=(idx-1+vis.length)%vis.length;
+    if(e.key==='Enter'){ select(vis[idx]); return; }
+    if(e.key==='Escape'){ menu.style.display='none'; return; }
+    vis.forEach(i=>i.classList.remove('active'));
+    vis[idx]?.classList.add('active');
+  });
+
+  // Menü tıklaması (multi-select)
+  menu.addEventListener('click', e=>{
+    const it=e.target.closest('.item');
+    if(it){
+      const val = (it.dataset.val||'');
+      if(val === ''){ // Tümü seçildiyse, diğerlerini temizle
+        selected = [];
+      } else {
+        if(selected.includes(val)){
+          selected = selected.filter(x=>x!==val);
+        } else {
+          selected.push(val);
+        }
+      }
+      updateDisplay();
+      applyFilter();
+    }
+  });
+
+  // Dışarı tıklama
+  document.addEventListener('click', e=>{
+    if(!menu.contains(e.target) && e.target!==txt) menu.style.display='none';
+  });
+
+  // Temizle butonu
+  document.querySelectorAll('.clear').forEach(x=>{
+    x.addEventListener('click', ev=>{
+      const id=ev.currentTarget.getAttribute('data-clear');
+      if(id!==baseId) return;
+      selected = [];
+      updateDisplay();
+      applyFilter();
+    });
+  });
+
+  function filter(q){
+    q=(q||'').toLowerCase(); let first=null;
+    menu.querySelectorAll('.item').forEach(it=>{
+      const show = it.innerText.toLowerCase().includes(q);
+      it.style.display = show ? '' : 'none';
+      it.classList.remove('active');
+      if(show && !first) first=it;
+    });
+    first?.classList.add('active');
+  }
+
+  function updateDisplay(){
+    if(selected.length === 0){
+      txt.value = 'Tümü';
+      hid.value = '';
+      menu.querySelectorAll('.item').forEach(it=>it.classList.remove('active'));
+    } else {
+      txt.value = selected.map(v=>{
+        const el = menu.querySelector(`.item[data-val="${v}"]`);
+        return el ? el.innerText.trim() : v;
+      }).join(', ');
+      hid.value = selected.join(',');
+      menu.querySelectorAll('.item').forEach(it=>{
+        it.classList.toggle('active', selected.includes(it.dataset.val));
+      });
+    }
+  }
+}
+
+// Filtreleme fonksiyonu (multi)
+function applyFilter(){
+  const q   = (document.getElementById('qText').value||'').toLowerCase();
+  const val = id => (document.getElementById(id+'Val')?.value||'').toLowerCase();
+  const arr = id => val(id).split(',').map(x=>x.trim()).filter(x=>x);
+  const f = {
+    onceki: arr('onceki'),
+    kime:   arr('kime'),
+    konum:  arr('konum'),
+    birim:  arr('birim'),
+    admin:  arr('admin'),
+    from:   document.getElementById('dateFrom').value,
+    to:     document.getElementById('dateTo').value
+  };
+
+  document.querySelectorAll('#tbl tbody tr').forEach(tr=>{
+    const get = cls => (tr.querySelector('.'+cls)?.dataset.val || '').toLowerCase();
+    const ok =
+      (!q || tr.innerText.toLowerCase().includes(q)) &&
+      (f.onceki.length===0 || f.onceki.includes(get('onceki'))) &&
+      (f.kime.length===0   || f.kime.includes(get('kime')))   &&
+      (f.konum.length===0  || f.konum.includes(get('konum'))) &&
+      (f.birim.length===0  || f.birim.includes(get('birim'))) &&
+      (f.admin.length===0  || f.admin.includes(get('admin')))  &&
+      (!f.from || (tr.dataset.date>=f.from))  &&
+      (!f.to   || (tr.dataset.date<=f.to));
+
+    tr.style.display = ok ? '' : 'none';
+  });
+}
+
+// Başlat
+document.addEventListener('DOMContentLoaded', ()=>{
+  ['onceki','kime','konum','birim','admin'].forEach(setupPicker);
+  document.getElementById('qText').addEventListener('input', applyFilter);
+  document.getElementById('dateFrom').addEventListener('change', applyFilter);
+  document.getElementById('dateTo').addEventListener('change', applyFilter);
+});
+</script>
+<style>
+  .table-responsive{
+      scrollbar-gutter: stable;   /* ◀️ dikey scrollbar alanını daima koru */
+  }
+</style>

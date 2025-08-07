@@ -1,0 +1,231 @@
+﻿@model IEnumerable<Bilgi_Envanter1.Models.OemLog>
+@using System.Text
+@using Microsoft.AspNetCore.Html
+
+@{
+    ViewData["Title"] = "OEM İşlem Logları";
+
+    /* ---- tekil liste kaynakları ---- */
+    var urunAd = Model.Select(x => x.Urun?.UrunAdi ?? "Boşta").Distinct().OrderBy(x => x);
+    var islemler = Model.Select(x => x.YapilanIslem ?? "-").Distinct().OrderBy(x => x);
+    var adminler = Model.Select(x => x.Admin ?? "-").Distinct().OrderBy(x => x);
+}
+
+<link rel="stylesheet"
+      href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css">
+<link rel="stylesheet"
+      href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css">
+
+<style>
+    /* --- picker stili --- */
+    .dropbox {
+        position: relative
+    }
+
+        .dropbox input[type=text] {
+            padding-right: 1.6rem
+        }
+
+    .clearBtn {
+        position: absolute;
+        top: 50%;
+        right: .45rem;
+        transform: translateY(-50%);
+        cursor: pointer;
+        font-size: .8rem;
+        color: #6c757d
+    }
+
+    .dropmenu {
+        position: absolute;
+        top: 100%;
+        left: 0;
+        right: 0;
+        z-index: 1050;
+        max-height: 200px;
+        overflow-y: auto;
+        background: #fff;
+        border: 1px solid #ced4da;
+        border-top: 0;
+        border-radius: 0 0 .35rem .35rem;
+        display: none
+    }
+
+    .item {
+        padding: .4rem .75rem;
+        cursor: pointer;
+        user-select: none
+    }
+
+        .item.active {
+            background: #0d6efd;
+            color: #fff
+        }
+
+        .item:hover:not(.active) {
+            background: #e8f1ff
+        }
+
+    .table-responsive {
+        scrollbar-gutter: stable
+    }
+</style>
+
+<div class="container mt-4">
+
+    <!-- Başlık + Export -->
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h3 class="mb-0">📜 OEM İşlem Geçmişi</h3>
+        <a asp-action="ExportCsvLoglar" class="btn btn-outline-primary">
+            <i class="bi bi-download me-1"></i>Export
+        </a>
+    </div>
+
+    <div class="card shadow">
+        <div class="table-responsive">
+            <table class="table table-bordered mb-0 text-center" id="tbl">
+                <thead class="table-dark align-middle">
+                    <tr>
+                        <th>#</th>
+                        <th>OEM</th>
+                        <th>Bağlı Ürün</th>
+                        <th>İşlem</th>
+                        <th>Admin</th>
+                        <th>Tarih</th>
+                    </tr>
+                    <tr class="table-secondary">
+                        <!-- serbest metin -->
+                        <th colspan="2">
+                            <input id="qTxt" class="form-control form-control-sm" placeholder="Metin ara…">
+                        </th>
+
+                        <!-- çoklu seçim -->
+                        <th>@Html.Raw(Picker("urun", urunAd))</th>
+                        <th>@Html.Raw(Picker("isl", islemler))</th>
+                        <th>@Html.Raw(Picker("adm", adminler))</th>
+
+                        <!-- tarih -->
+                        <th style="min-width:160px">
+                            <input id="dFrom" type="date" class="form-control form-control-sm mb-1">
+                            <input id="dTo" type="date" class="form-control form-control-sm">
+                        </th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    @foreach (var l in Model)
+                    {
+                        var iso = l.Tarih.ToString("yyyy-MM-dd");
+                        var uName = l.Urun?.UrunAdi ?? "Boşta";
+                        var isl = l.YapilanIslem ?? "-";
+                        var adm = l.Admin ?? "-";
+
+                        <tr data-date="@iso">
+                            <td>@l.ID</td>
+                            <td>@l.Oem?.Isim</td>
+                            <td class="urun" data-val="@uName.ToLower()">@uName</td>
+                            <td class="isl" data-val="@isl.ToLower()">@isl</td>
+                            <td class="adm" data-val="@adm.ToLower()">@adm</td>
+                            <td>@l.Tarih.ToString("dd.MM.yyyy HH:mm")</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+@* ---- Razor helper: picker html ---- *@
+@functions {
+    string Picker(string id, IEnumerable<string> opts)
+    {
+        var sb = new StringBuilder();
+        sb.AppendLine("<div class='dropbox'>");
+        sb.AppendLine($"  <input id='{id}Txt' value='Tümü' class='form-control form-control-sm' autocomplete='off'>");
+        sb.AppendLine($"  <i id='{id}Clr' class='bi bi-x-lg clearBtn' title='Temizle'></i>");
+        sb.AppendLine($"  <div id='{id}Menu' class='dropmenu'>");
+        sb.AppendLine($"    <div class='item active' data-val=''>Tümü</div>");
+        foreach (var o in opts)
+            sb.AppendLine($"    <div class='item' data-val='{o.ToLower()}'>{o}</div>");
+        sb.AppendLine("  </div>");
+        sb.AppendLine($"  <input type='hidden' id='{id}Val'>");
+        sb.AppendLine("</div>");
+        return sb.ToString();
+    }
+}
+
+<script>
+    /* ---------- çoklu picker ---------- */
+    function Multi(id){
+      const txt  = document.getElementById(id+'Txt'),
+            menu = document.getElementById(id+'Menu'),
+            hid  = document.getElementById(id+'Val'),
+            clr  = document.getElementById(id+'Clr');
+      let sel=[];
+
+      txt.addEventListener('focus',()=>{filter('');menu.style.display='block';});
+      txt.addEventListener('input',()=>filter(txt.value));
+      clr.addEventListener('click',()=>{sel=[];render();apply();});
+
+      /* seçim */
+      menu.addEventListener('click',e=>{
+         const it=e.target.closest('.item'); if(!it) return;
+         const v=it.dataset.val;                       // '' == Tümü
+         sel = v==='' ? [] : (sel.includes(v) ? sel.filter(x=>x!==v) : [...sel,v]);
+         render(); apply();
+      });
+      document.addEventListener('click',e=>{
+         if(!menu.contains(e.target) && e.target!==txt) menu.style.display='none';
+      });
+
+      function filter(q){
+        q=(q||'').toLowerCase();
+        menu.querySelectorAll('.item').forEach(i=>{
+            i.style.display = i.innerText.toLowerCase().includes(q)?'':'none';
+        });
+      }
+      function render(){
+        if(sel.length){
+          txt.value = sel.map(v=>menu.querySelector(`.item[data-val="${v}"]`).innerText.trim()).join(', ');
+          hid.value = sel.join(',');
+        }else{
+          txt.value='Tümü'; hid.value='';
+        }
+        clr.style.display = sel.length ? '' : 'none';
+        menu.querySelectorAll('.item').forEach(i=>{
+            const active = sel.length ? sel.includes(i.dataset.val) : i.dataset.val==='';   // 'Tümü' aktifken sel boş
+            i.classList.toggle('active',active);
+        });
+      }
+    }
+
+    /* ---------- filtre uygula ---------- */
+    function apply(){
+      const arr = id => document.getElementById(id+'Val').value.split(',').filter(Boolean);
+      const F   = { urun:arr('urun'), isl:arr('isl'), adm:arr('adm') };
+      const dF  = document.getElementById('dFrom').value,
+            dT  = document.getElementById('dTo').value,
+            q   = (document.getElementById('qTxt').value||'').toLowerCase();
+
+      document.querySelectorAll('#tbl tbody tr').forEach(tr=>{
+         const val=cls=>tr.querySelector('.'+cls)?.dataset.val||'';
+         const ok =
+            (!q || tr.innerText.toLowerCase().includes(q)) &&
+            (F.urun.length==0 || F.urun.includes(val('urun'))) &&
+            (F.isl .length==0 || F.isl .includes(val('isl')))  &&
+            (F.adm .length==0 || F.adm .includes(val('adm')))  &&
+            (!dF || tr.dataset.date>=dF) &&
+            (!dT || tr.dataset.date<=dT);
+         tr.style.display = ok ? '' : 'none';
+      });
+    }
+
+    /* ---------- init ---------- */
+    document.addEventListener('DOMContentLoaded',()=>{
+      ['urun','isl','adm'].forEach(Multi);
+
+      /* anında filtre */
+      document.getElementById('qTxt').addEventListener('input',apply);
+      ['dFrom','dTo'].forEach(id=>document.getElementById(id).addEventListener('change',apply));
+    });
+</script>

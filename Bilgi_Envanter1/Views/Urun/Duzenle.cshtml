@@ -1,0 +1,71 @@
+﻿@model Bilgi_Envanter1.Models.Urun
+
+@{
+    ViewData["Title"] = "Ürün Düzenle";
+}
+
+<link href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css" rel="stylesheet" />
+
+<div class="container mt-5 animate__animated animate__fadeIn">
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <div class="card shadow">
+                <div class="card-header bg-warning text-white">
+                    <h4 class="mb-0">✏️ Ürün Düzenle</h4>
+                </div>
+                <div class="card-body">
+                    <form asp-action="Duzenle" method="post">
+                        <input type="hidden" asp-for="ID" />
+
+                        <div class="mb-3">
+                            <label asp-for="UrunAdi" class="form-label">Ürün Adı</label>
+                            <input asp-for="UrunAdi" class="form-control" placeholder="Ürün adını giriniz..." />
+                            <span asp-validation-for="UrunAdi" class="text-danger"></span>
+                        </div>
+
+                        <div class="mb-3">
+                            <label asp-for="SeriNo" class="form-label">Seri Numarası</label>
+                            <input asp-for="SeriNo" class="form-control" placeholder="Seri numarası giriniz..." />
+                            <span asp-validation-for="SeriNo" class="text-danger"></span>
+                        </div>
+
+                        <div class="mb-3">
+                            <label asp-for="UrunDurumu" class="form-label">Ürün Durumu</label>
+                            <select asp-for="UrunDurumu" class="form-select">
+                                <option value="Çalışıyor">Çalışıyor</option>
+                                <option value="Serviste">Serviste</option>
+                                <option value="Kullanım Dışı">Kullanım Dışı</option>
+                            </select>
+                            <span asp-validation-for="UrunDurumu" class="text-danger"></span>
+                        </div>
+
+                        <div class="mb-3">
+                            <label asp-for="ServiseGidisSayisi" class="form-label">Servise Gidiş Sayısı</label>
+                            <input asp-for="ServiseGidisSayisi" class="form-control" />
+                        </div>
+
+                        <div class="mb-3">
+                            <label asp-for="AtamaSayisi" class="form-label">Atama Sayısı</label>
+                            <input asp-for="AtamaSayisi" class="form-control" readonly />
+                        </div>
+
+                        <div class="mb-3">
+                            <label asp-for="EkleyenAdmin" class="form-label">Ekleyen Admin</label>
+                            <input asp-for="EkleyenAdmin" class="form-control" readonly />
+                        </div>
+
+                        <div class="mb-3">
+                            <label asp-for="EklenmeTarihi" class="form-label">Eklenme Tarihi</label>
+                            <input asp-for="EklenmeTarihi" class="form-control" readonly />
+                        </div>
+
+                        <div class="d-flex justify-content-between">
+                            <button type="submit" class="btn btn-success">💾 Kaydet</button>
+                            <a asp-action="Index" class="btn btn-secondary">🔙 Geri Dön</a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

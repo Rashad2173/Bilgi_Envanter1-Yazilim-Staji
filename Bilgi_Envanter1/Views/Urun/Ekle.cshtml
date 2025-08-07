@@ -1,0 +1,48 @@
+﻿@model Bilgi_Envanter1.Models.Urun
+
+@{
+    ViewData["Title"] = "Ürün Ekle";
+}
+@if (!ViewData.ModelState.IsValid)
+{
+    <div class="alert alert-danger">
+        <ul>
+            @foreach (var modelError in ViewData.ModelState.Values.SelectMany(v => v.Errors))
+            {
+                <li>@modelError.ErrorMessage</li>
+            }
+        </ul>
+    </div>
+}
+
+<link href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css" rel="stylesheet" />
+
+<div class="container mt-5 animate__animated animate__fadeIn">
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <div class="card shadow">
+                <div class="card-header bg-success text-white">
+                    <h4 class="mb-0">➕ Ürün Ekle</h4>
+                </div>
+                <div class="card-body">
+                    <form asp-action="Ekle" method="post">
+                        <div class="mb-3">
+                            <label asp-for="UrunAdi" class="form-label">Ürün Adı</label>
+                            <input asp-for="UrunAdi" class="form-control" placeholder="Ürün adı giriniz..." />
+                            <span asp-validation-for="UrunAdi" class="text-danger"></span>
+                        </div>
+                        <div class="mb-3">
+                            <label asp-for="SeriNo" class="form-label">Seri Numarası</label>
+                            <input asp-for="SeriNo" class="form-control" placeholder="Seri numarası giriniz..." />
+                            <span asp-validation-for="SeriNo" class="text-danger"></span>
+                        </div>
+                        <div class="d-flex justify-content-between">
+                            <button type="submit" class="btn btn-primary">💾 Kaydet</button>
+                            <a asp-action="Index" class="btn btn-secondary">🔙 Geri Dön</a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

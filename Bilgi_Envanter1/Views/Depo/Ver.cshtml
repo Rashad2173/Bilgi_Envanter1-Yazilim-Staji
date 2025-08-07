@@ -1,0 +1,159 @@
+﻿@model dynamic
+@{
+    var urunler = ViewBag.Urunler as List<Bilgi_Envanter1.Models.Urun> ?? new();
+    var kisiler = ViewBag.Kisiler as List<Bilgi_Envanter1.Models.Kisi> ?? new();
+    int? selId = ViewBag.SelectedUrunID as int?;
+    string selText = ViewBag.SelectedSeriNo as string ?? "";
+}
+
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet" />
+<style>
+    .dropbox {
+        position: relative;
+    }
+
+    .dropmenu {
+        position: absolute;
+        top: 100%;
+        left: 0;
+        right: 0;
+        z-index: 1050;
+        max-height: 260px;
+        overflow-y: auto;
+        border: 1px solid #ced4da;
+        border-top: 0;
+        background: #fff;
+        display: none;
+        border-radius: .35rem;
+        box-shadow: 0 2px 6px rgba(0,0,0,.12);
+    }
+
+    .item {
+        padding: .45rem .75rem;
+        cursor: pointer;
+        user-select: none;
+        border-bottom: 1px solid #eee;
+        transition: background .15s;
+    }
+
+        .item:last-child {
+            border-bottom: 0;
+        }
+
+        .item:hover, .item.active {
+            background: #5a67ff;
+            color: #fff;
+        }
+</style>
+
+<div class="container mt-5">
+    <div class="card shadow">
+        <div class="card-header bg-primary text-white"><h4 class="mb-0">🎁 Ürün Ver</h4></div>
+        <div class="card-body">
+            <form asp-action="VerPost" method="post">
+
+                <!-- Ürün ------------------------------------------------------>
+                <div class="mb-4">
+                    <label class="fw-bold mb-1">📦 Ürün</label>
+                    @if (selId != null)
+                    {
+                        <input type="hidden" name="UrunID" value="@selId" />
+                        <input class="form-control" value="@selText" readonly />
+                    }
+                    else
+                    {
+                        <div class="dropbox">
+                            <input id="urunTxt" class="form-control" placeholder="Ürün adını yaz…" autocomplete="off">
+                            <div id="urunMenu" class="dropmenu">
+                                @foreach (var u in urunler)
+                                {
+                                    var t = $"{u.UrunAdi} • {u.SeriNo}" + (u.BostaMi ? "" : " (Kullanımda)");
+                                    <div class="item" data-id="@u.ID">@t</div>
+                                }
+                            </div>
+                        </div>
+                        <input type="hidden" name="UrunID" id="urunHid" required />
+                    }
+                </div>
+
+                <!-- Kişi ------------------------------------------------------>
+                <div class="mb-4">
+                    <label class="fw-bold mb-1">👤 Kişi</label>
+                    <div class="dropbox">
+                        <input id="kisiTxt" class="form-control" placeholder="Kişi adını yaz…" autocomplete="off">
+                        <div id="kisiMenu" class="dropmenu">
+                            @foreach (var k in kisiler.Where(k => k.Aktivmi))
+                            {
+                                var t = $"{k.Ad} • {k.Birim?.BirimAdi ?? "Birim Yok"} • {k.Konum?.KonumAdi ?? "Konum Yok"}";
+                                <div class="item" data-id="@k.ID">@t</div>
+                            }
+                        </div>
+                    </div>
+                    <input type="hidden" name="KisiID" id="kisiHid" required />
+                </div>
+
+                <button class="btn btn-success fw-bold">✔️ Ver</button>
+                <a asp-action="Index" class="btn btn-secondary ms-3">⬅️ Geri Dön</a>
+
+                @if (ViewBag.Hata != null)
+                {
+                    <div class="alert alert-danger mt-3">@ViewBag.Hata</div>
+                }
+            </form>
+        </div>
+    </div>
+</div>
+
+<script>
+    function initPicker(txtId, menuId, hidId) {
+        const txt = document.getElementById(txtId),
+              menu = document.getElementById(menuId),
+              hid = document.getElementById(hidId);
+
+        if (!txt) return;
+
+        txt.addEventListener('focus', () => { filter(''); menu.style.display = 'block'; });
+        txt.addEventListener('input', () => filter(txt.value));
+        txt.addEventListener('keydown', e => {
+            if (!['ArrowDown', 'ArrowUp', 'Enter'].includes(e.key)) return;
+            e.preventDefault(); nav(e.key);
+        });
+        menu.addEventListener('click', e => {
+            const it = e.target.closest('.item'); if (it) select(it);
+        });
+        document.addEventListener('click', e => {
+            if (!menu.contains(e.target) && e.target !== txt) menu.style.display = 'none';
+        });
+
+        function filter(q) {
+            q = q.toLowerCase(); let first = null;
+            menu.querySelectorAll('.item').forEach(it => {
+                const show = it.innerText.toLowerCase().includes(q);
+                it.style.display = show ? '' : 'none';
+                it.classList.remove('active');
+                if (show && !first) first = it;
+            });
+            first?.classList.add('active');
+        }
+        function select(it) {
+            hid.value = it.dataset.id;
+            txt.value = it.innerText;
+            menu.style.display = 'none';
+        }
+        function nav(key) {
+            const vis = [...menu.querySelectorAll('.item')].filter(i => i.style.display !== 'none');
+            if (!vis.length) return;
+            let idx = vis.findIndex(i => i.classList.contains('active'));
+            if (idx === -1) idx = 0;
+            if (key === 'ArrowDown') idx = (idx + 1) % vis.length;
+            if (key === 'ArrowUp') idx = (idx - 1 + vis.length) % vis.length;
+            if (key === 'Enter') { select(vis[idx]); return; }
+            vis.forEach(i => i.classList.remove('active'));
+            vis[idx].classList.add('active');
+        }
+    }
+    document.addEventListener('DOMContentLoaded', () => {
+        initPicker('urunTxt', 'urunMenu', 'urunHid');
+        initPicker('kisiTxt', 'kisiMenu', 'kisiHid');
+    });
+</script>

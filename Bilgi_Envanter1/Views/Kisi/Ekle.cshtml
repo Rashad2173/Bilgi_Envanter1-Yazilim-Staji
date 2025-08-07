@@ -1,0 +1,84 @@
+﻿@model Bilgi_Envanter1.Models.Kisi
+
+@{
+    ViewData["Title"] = "Kişi Ekle";
+    var konumlar = ViewBag.Konumlar as SelectList;
+    var birimler = ViewBag.Birimler as SelectList;
+}
+
+<div class="container mt-4 animate__animated animate__fadeIn">
+    <div class="card shadow">
+        <div class="card-header bg-primary text-white">
+            <h4 class="mb-0">👤 Yeni Kişi Ekle</h4>
+        </div>
+        <div class="card-body">
+            <form asp-action="Ekle" method="post">
+                <div class="mb-3">
+                    <label asp-for="Ad" class="form-label fw-bold">Ad</label>
+                    <input asp-for="Ad" class="form-control" placeholder="Adınızı girin" />
+                    <span asp-validation-for="Ad" class="text-danger small"></span>
+                </div>
+
+                <div class="mb-3">
+                    <label asp-for="KonumID" class="form-label fw-bold">📍 Konum</label>
+                    <select asp-for="KonumID" class="form-select" id="konum-select">
+                        <option value="">Konum Seçiniz...</option>
+                        @foreach (var item in konumlar)
+                        {
+                            <option value="@item.Value">@item.Text</option>
+                        }
+                    </select>
+                    <span asp-validation-for="KonumID" class="text-danger small"></span>
+                </div>
+
+                <div class="mb-3">
+                    <label asp-for="BirimID" class="form-label fw-bold">🏢 Birim</label>
+                    <select asp-for="BirimID" class="form-select" id="birim-select">
+                        <option value="">Önce Konum Seçiniz</option>
+                        @if (birimler != null)
+                        {
+                            foreach (var item in birimler)
+                            {
+                                <option value="@item.Value">@item.Text</option>
+                            }
+                        }
+                    </select>
+                    <span asp-validation-for="BirimID" class="text-danger small"></span>
+                </div>
+
+                <div class="d-flex justify-content-between">
+                    <button type="submit" class="btn btn-success px-4">💾 Kaydet</button>
+                    <a asp-action="Index" class="btn btn-secondary">⬅️ Geri</a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script>
+        $('#konum-select').change(function () {
+            var konumId = $(this).val();
+            if (konumId) {
+                $.getJSON('/Kisi/BirimleriGetir?konumId=' + konumId, function (data) {
+                    var birimSelect = $('#birim-select');
+                    birimSelect.empty();
+                    birimSelect.append($('<option>', {
+                        value: '',
+                        text: 'Birim Seçiniz...'
+                    }));
+                    $.each(data, function (i, birim) {
+                        birimSelect.append($('<option>', {
+                            value: birim.id,
+                            text: birim.birimAdi
+                        }));
+                    });
+                });
+            }
+            else {
+                $('#birim-select').empty().append('<option value="">Önce Konum Seçiniz</option>');
+            }
+        });
+    </script>
+}

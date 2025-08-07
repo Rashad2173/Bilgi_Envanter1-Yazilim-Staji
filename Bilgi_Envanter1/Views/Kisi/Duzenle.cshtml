@@ -1,0 +1,42 @@
+﻿@model Bilgi_Envanter1.Models.Kisi
+@{
+    ViewData["Title"] = "Kişiyi Düzenle";
+}
+
+<div class="container mt-4">
+    <h2 class="mb-4 fw-bold">🛠️ Kişiyi Düzenle</h2>
+
+    <form asp-action="Duzenle" method="post" class="card p-4 shadow-sm">
+        <input type="hidden" asp-for="ID" />
+
+        <div class="mb-3">
+            <label asp-for="Ad" class="form-label">Ad</label>
+            <input asp-for="Ad" class="form-control" />
+            <span asp-validation-for="Ad" class="text-danger"></span>
+        </div>
+
+        <div class="mb-3">
+            <label asp-for="KonumID" class="form-label">Konum</label>
+            <select asp-for="KonumID" class="form-select" asp-items="ViewBag.Konumlar"></select>
+            <span asp-validation-for="KonumID" class="text-danger"></span>
+        </div>
+
+        <div class="mb-3">
+            <label asp-for="BirimID" class="form-label">Birim</label>
+            <select asp-for="BirimID" class="form-select" asp-items="ViewBag.Birimler"></select>
+            <span asp-validation-for="BirimID" class="text-danger"></span>
+        </div>
+
+        <div class="form-check mb-3">
+            <input asp-for="Aktivmi" class="form-check-input" type="checkbox" />
+            <label asp-for="Aktivmi" class="form-check-label">Aktif mi?</label>
+        </div>
+
+        <button type="submit" class="btn btn-primary">💾 Kaydet</button>
+        <a asp-action="Index" class="btn btn-secondary">İptal</a>
+    </form>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

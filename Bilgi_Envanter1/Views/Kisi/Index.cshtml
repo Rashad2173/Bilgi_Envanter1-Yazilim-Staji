@@ -1,0 +1,87 @@
+﻿@model IEnumerable<Bilgi_Envanter1.Models.Kisi>
+
+@{
+    ViewData["Title"] = "Kişiler";
+}
+
+<!-- Arama için JS -->
+<script>
+    function filtreleKisiler() {
+        var input = document.getElementById("kisiSearch");
+        var filter = input.value.toLowerCase();
+        var table = document.getElementById("kisiTable");
+        var rows = table.getElementsByTagName("tr");
+
+        for (let i = 1; i < rows.length; i++) {
+            const cells = rows[i].getElementsByTagName("td");
+            let matched = false;
+            for (let j = 0; j < cells.length; j++) {
+                if (cells[j].innerText.toLowerCase().includes(filter)) {
+                    matched = true;
+                    break;
+                }
+            }
+            rows[i].style.display = matched ? "" : "none";
+        }
+    }
+</script>
+
+<div class="container mt-4">
+    <div class="d-flex justify-content-between align-items-center mb-3 flex-column flex-md-row">
+        <h2 class="fw-bold mb-2 mb-md-0">📋 Kişiler Listesi</h2>
+        <div class="d-flex flex-wrap gap-2 align-items-center">
+            <div class="input-group input-group-sm shadow-sm">
+                <span class="input-group-text bg-light"><i class="bi bi-search"></i></span>
+                <input type="text" id="kisiSearch" class="form-control form-control-sm" placeholder="Ara..." onkeyup="filtreleKisiler()" />
+            </div>
+            <a href="@Url.Action("Ekle", "Kisi")" class="btn btn-sm btn-success">
+                ➕ Kişi Ekle
+            </a>
+            <a asp-action="ExportCsv" class="btn btn-sm btn-outline-success">
+                ⬇️ Export
+            </a>
+        </div>
+    </div>
+
+    <div class="table-responsive animate__animated animate__fadeIn">
+        <table class="table table-bordered table-hover" id="kisiTable">
+            <thead class="table-light text-center">
+                <tr>
+                    <th style="width: 25%;" class="text-start">Adı</th>
+                    <th style="width: 20%;">Birim</th>
+                    <th style="width: 20%;">Konum</th>
+                    <th style="width: 15%;">Aktif mi?</th>
+                    <th style="width: 20%;">İşlem</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var kisi in Model)
+                {
+                    <tr class="align-middle text-center">
+                        <td class="text-start">@kisi.Ad</td>
+                        <td>@kisi.Birim?.BirimAdi</td>
+                        <td>@kisi.Konum?.KonumAdi</td>
+                        <td>
+                            @if (kisi.Aktivmi)
+                            {
+                                <span class="badge bg-success">Aktif</span>
+                            }
+                            else
+                            {
+                                <span class="badge bg-secondary">Pasif</span>
+                            }
+                        </td>
+                        <td>
+                            <a href="@Url.Action("Duzenle", "Kisi", new { id = kisi.ID })" class="btn btn-sm btn-outline-primary">
+                                ✏️ Düzenle
+                            </a>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<!-- Gerekirse Bootstrap Icons -->
+<link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css" rel="stylesheet">

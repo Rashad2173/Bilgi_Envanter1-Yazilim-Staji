@@ -1,0 +1,95 @@
+﻿@model Bilgi_Envanter1.Models.Urun
+
+@{
+    ViewData["Title"] = "Ürün Detayları";
+}
+
+<link href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css" rel="stylesheet" />
+
+<div class="container mt-5 animate__animated animate__fadeIn">
+    <div class="row justify-content-center">
+        <div class="col-md-10">
+            <div class="card shadow-lg">
+                <div class="card-header bg-info text-white">
+                    <h4 class="mb-0">ℹ️ Ürün Bilgileri</h4>
+                </div>
+                <div class="card-body">
+                    <div class="row g-4">
+                        <div class="col-md-6">
+                            <div class="border p-3 rounded bg-light">
+                                <strong>📦 Ürün Adı:</strong>
+                                <div>@Model.UrunAdi</div>
+                            </div>
+                        </div>
+
+                        <div class="col-md-6">
+                            <div class="border p-3 rounded bg-light">
+                                <strong>🔢 Seri Numarası:</strong>
+                                <div>@Model.SeriNo</div>
+                            </div>
+                        </div>
+
+                        <div class="col-md-6">
+                            <div class="border p-3 rounded bg-light">
+                                <strong>🔄 Ürün Durumu:</strong>
+                                <div>@Model.UrunDurumu</div>
+                            </div>
+                        </div>
+
+                        <div class="col-md-6">
+                            <div class="border p-3 rounded bg-light">
+                                <strong>🔧 Çalışıyor mu?</strong>
+                                <div>@(Model.CalisiyorMu ? "Evet ✅" : "Hayır ❌")</div>
+                            </div>
+                        </div>
+
+                        <div class="col-md-6">
+                            <div class="border p-3 rounded bg-light">
+                                <strong>📅 Eklenme Tarihi:</strong>
+                                <div>@Model.EklenmeTarihi.ToString("dd.MM.yyyy HH:mm")</div>
+                            </div>
+                        </div>
+
+                        <div class="col-md-6">
+                            <div class="border p-3 rounded bg-light">
+                                <strong>👤 Ekleyen Admin:</strong>
+                                <div>@Model.EkleyenAdmin</div>
+                            </div>
+                        </div>
+
+                        <div class="col-md-6">
+                            <div class="border p-3 rounded bg-light">
+                                <strong>🚚 Servise Gidiş Sayısı:</strong>
+                                <div>@Model.ServiseGidisSayisi</div>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="border p-3 rounded bg-light">
+                                <strong>🧾 Kime Atandı:</strong>
+                                <div>@ViewBag.KimeAtandi</div>
+                            </div>
+                        </div>
+
+                        <div class="col-md-6">
+                            <div class="border p-3 rounded bg-light">
+                                <strong>👥 Atama Sayısı:</strong>
+                                <div>@Model.AtamaSayisi</div>
+                            </div>
+                        </div>
+
+                        <div class="col-md-6">
+                            <div class="border p-3 rounded bg-light">
+                                <strong>📌 Boşta mı?</strong>
+                                <div>@(Model.BostaMi ? "Evet ✅" : "Hayır ❌")</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="mt-4 text-end">
+                        <a asp-action="Index" class="btn btn-secondary">🔙 Ürün Listesine Dön</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

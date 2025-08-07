@@ -1,0 +1,50 @@
+﻿@model Bilgi_Envanter1.Models.Birim
+
+@{
+    ViewData["Title"] = "Birim Düzenle";
+    var konumlar = ViewBag.Konumlar as List<Bilgi_Envanter1.Models.Konum>;
+}
+
+<div class="container mt-4 animate__animated animate__fadeIn">
+    <div class="card shadow-sm">
+        <div class="card-header bg-warning text-white">
+            <h4 class="mb-0">✏️ Birimi Düzenle</h4>
+        </div>
+        <div class="card-body">
+            <form asp-action="Duzenle" method="post">
+                <input type="hidden" asp-for="ID" />
+
+                <div class="mb-3">
+                    <label asp-for="BirimAdi" class="form-label fw-bold">Birim Adı</label>
+                    <input asp-for="BirimAdi" class="form-control" placeholder="Örn: Satın Alma" />
+                    <span asp-validation-for="BirimAdi" class="text-danger small"></span>
+                </div>
+
+                <div class="mb-3">
+                    <label asp-for="KonumID" class="form-label fw-bold">📍 Konum Seç</label>
+                    <select asp-for="KonumID" class="form-select">
+                        <option disabled>Konum Seçiniz...</option>
+                        @foreach (var konum in konumlar)
+                        {
+                            <option value="@konum.ID" @@(Model.KonumID == konum.ID ? "selected" : "")>
+                                @konum.KonumAdi
+                            </option>
+                        }
+                    </select>
+                    <span asp-validation-for="KonumID" class="text-danger small"></span>
+                </div>
+
+                <div class="d-flex justify-content-between">
+                    <button type="submit" class="btn btn-warning text-white px-4">
+                        💾 Kaydet
+                    </button>
+                    <a asp-action="Index" class="btn btn-secondary">
+                        ⬅️ Geri
+                    </a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<link href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css" rel="stylesheet" />
